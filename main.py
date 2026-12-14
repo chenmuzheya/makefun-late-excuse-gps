@@ -1,35 +1,31 @@
-"""make.fun entry: One Line: The Funniest Excuse for Being Late.
+"""One Line: The Funniest Excuse for Being Late.
 
-Writes exactly one line to the output file: a GPS excuse in which
-blind trust in "you have arrived" leads to celebrating in the
-wrong parking lot. The joke lands on misplaced confidence — the
-speaker did not just get lost, they proudly celebrated arriving
-in the wrong place.
-
-The output path comes from the OUTPUT_PATH environment variable
-when it is set and non-blank; otherwise it defaults to
-/output/entry.txt, as required by the competition.
+The joke: blind trust in navigation. The GPS confidently announced
+arrival, so the narrator celebrated a successful journey for twenty
+minutes -- in entirely the wrong parking lot. The confidence of the
+machine versus the reality of being lost is the whole gag.
 """
 
 import os
-from pathlib import Path
 
-LINE = (
+ENTRY = (
     "Sorry I'm late: my GPS said 'you have arrived,' so I spent "
     "twenty minutes celebrating in the wrong parking lot."
 )
-
-assert len(LINE) == 111, f"Line must be exactly 111 characters, got {len(LINE)}"
-assert len(LINE) < 200, "Line must stay under 200 characters"
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def main() -> None:
-    """Write the entry line plus a trailing newline to the output path."""
-    output_path = os.environ.get("OUTPUT_PATH", "").strip() or "/output/entry.txt"
-    path = Path(output_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(LINE + "\n", encoding="utf-8")
+def write_entry():
+    """Write the one-line entry to /output/entry.txt and return it."""
+    # Guard the format: exactly one non-empty line, short enough to
+    # stay a punchy one-liner. Fails loudly instead of writing junk.
+    assert ENTRY == ENTRY.strip() and "\n" not in ENTRY, "entry must be one line"
+    assert 0 < len(ENTRY) <= 280, "entry length out of range"
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
+    return ENTRY
 
 
 if __name__ == "__main__":
-    main()
+    print(write_entry())
